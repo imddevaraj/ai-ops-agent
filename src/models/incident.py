@@ -7,8 +7,10 @@ class Incident(BaseModel):
     id: str = Field(..., description="Unique incident ID")
     title: str = Field(..., description="Incident title")
     description: str = Field(..., description="Detailed incident description")
-    affected_service: str = Field(..., description="Service affected by the incident")
-
+    logset: str = Field(..., description="Logset affected by the incident")
+    suspected_services: list = Field(..., description="List of suspected services", default_factory=list)
+    endpoint: str | None=None
+    
     class Config:
         json_schema_extra = {
             "example": {

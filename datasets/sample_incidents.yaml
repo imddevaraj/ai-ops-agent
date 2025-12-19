@@ -1,9 +1,8 @@
-- id: INC-001
-  title: "Auth service error spike"
-  description: "Spike in authentication failures and DB timeout errors"
-  affected_service: "service-auth"
-
-- id: INC-002
-  title: "API service timeout"
-  description: "High number of timeout errors in API service"
-  affected_service: "service-api"
+- id: INC-ORIGO-001
+  title: "Pass issuance API failures"
+  description: "Spike in 5xx errors during pass issuance"
+  logset: "Origo Credential Management Prod"
+  suspected_services:
+    - pass-issuance-command-service
+    - pass-command-service
+  endpoint: "/passes/issue"

@@ -1,5 +1,5 @@
 def lookup_config(service_name: str) -> dict:
-    """Lookup service configuration."""
+    """Lookup service configuration"""
     # This is a stub implementation
     # In a real scenario, this would fetch from a config management system
     configs = {

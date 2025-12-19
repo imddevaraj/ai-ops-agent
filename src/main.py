@@ -7,13 +7,17 @@ from workflow.aiops_engine import AIOpsEngine
 from tools.insightops_log_search import search_logs
 from tools.insightops_log_aggregate import aggregate_logs
 from tools.service_config_lookup import lookup_config
+from models.incident import Incident
 
 # Load incident
 with open("datasets/sample_incidents.yaml") as f:
-    incident = yaml.safe_load(f)[0]
+    incident_dict = yaml.safe_load(f)[0]
+    
+# Convert to Pydantic model
+incident = Incident(**incident_dict)
 
 # Load RCA schema
-with open("schemas/rca_schema.json") as f:
+with open("src/schemas/rca_schema.json") as f:
     rca_schema = json.load(f)
 
 llm_client = LLMClient()

@@ -1,5 +1,5 @@
 def aggregate_logs(pattern: str) -> dict:
-    """Aggregate log patterns (errors, warnings)."""
+    """ Aggregate error patterns across logs"""
     # This is a stub implementation
     # In a real scenario, this would aggregate logs from Rapid7
     return {

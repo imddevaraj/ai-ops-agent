@@ -40,5 +40,5 @@ RCA:
             max_tokens=300
         )
 
-        response = self.client.execute(req)["output"]
+        response = self.client.execute(req).output
         return json.loads(response)
