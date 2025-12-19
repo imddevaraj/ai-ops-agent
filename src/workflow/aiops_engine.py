@@ -1,26 +1,48 @@
-from models.incident import Incident
-from models.result import InvestigationResult
-
+from evaluation.rca_evaluator import RCAEvaluator
 
 class AIOpsEngine:
-    def __init__(self, planner, executor, tool_registry):
+    def __init__(self, planner, executor, tool_registry, llm_client, rca_schema):
         self.planner = planner
         self.executor = executor
         self.tool_registry = tool_registry
+        self.correlator = SignalCorrelator()
+        self.rca_generator = RCAGenerator(llm_client)
+        self.rca_guard = RCAGuard(rca_schema)
+        self.rca_evaluator = RCAEvaluator(llm_client)
 
-    def investigate(self, incident: Incident) -> InvestigationResult:
+    def investigate(self, incident: dict):
         tool_view = self.tool_registry.get_tool_view()
+        plan = self.planner.plan(incident, tool_view)
 
-        plan = self.planner.plan(
+        findings = self.executor.execute(plan)
+
+        memory = IncidentMemory(incident["id"])
+        for f in findings:
+            memory.add_finding(f)
+
+        memory = self.correlator.correlate(findings, memory)
+        signals = memory.get_signals()
+
+        rca = self.rca_generator.generate(incident, signals)
+        valid, message = self.rca_guard.validate(rca, signals)
+
+        if not valid:
+            return {
+                "incident_id": incident["id"],
+                "status": "RCA_REJECTED",
+                "reason": message
+            }
+
+        evaluation = self.rca_evaluator.evaluate(
             incident=incident,
-            tool_view=tool_view
+            signals=signals,
+            rca=rca
         )
 
-        execution_results = self.executor.execute(plan)
-
-        return InvestigationResult(
-            incident_id=incident.id,
-            plan=[step.model_dump() for step in plan.steps],
-            findings=execution_results
-        )
-
+        return {
+            "incident_id": incident["id"],
+            "status": "RCA_GENERATED",
+            "signals": signals,
+            "rca": rca,
+            "evaluation": evaluation
+        }
