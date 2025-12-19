@@ -1,6 +1,8 @@
 import yaml
+import json
 from client.llm_client import LLMClient
 from registry.tool_registry import ToolRegistry
+from config.settings import get_settings
 
 from planner.investigation_planner import InvestigationPlanner
 from executor.investigation_executor import InvestigationExecutor
@@ -10,10 +12,17 @@ from tools.insightops_log_search import search_logs
 from tools.insightops_log_aggregate import aggregate_logs
 from tools.service_config_lookup import lookup_config
 
+from models.incident import Incident
+
+# Load settings
+settings = get_settings()
+
 # Load incident
 with open("datasets/sample_incidents.yaml") as f:
-    incidents = yaml.safe_load(f)
+    incidents_raw = yaml.safe_load(f)
 
+# Convert to Pydantic models
+incidents = [Incident(**inc) for inc in incidents_raw]
 incident = incidents[0]
 
 # Init LLM
@@ -50,4 +59,5 @@ engine = AIOpsEngine(planner, executor, tool_registry)
 result = engine.investigate(incident)
 
 print("\n=== INVESTIGATION RESULT ===\n")
-print(result)
+print(json.dumps(result.model_dump(), indent=2))
+

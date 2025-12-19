@@ -1,12 +1,14 @@
 
 import json
 from models.llm_request import LLMRequest
+from models.incident import Incident
+from models.investigation import InvestigationPlan
 
 class InvestigationPlanner:
     def __init__(self, llm_client):
         self.client = llm_client
 
-    def plan(self, incident: dict, tool_view: dict):
+    def plan(self, incident: Incident, tool_view: dict) -> InvestigationPlan:
         tools_text = "\n".join(
             f"- {name}: {desc}"
             for name, desc in tool_view.items()
@@ -39,9 +41,9 @@ Rules:
 
         user_prompt = f"""
 Incident:
-Title: {incident['title']}
-Description: {incident['description']}
-Affected Service: {incident['affected_service']}
+Title: {incident.title}
+Description: {incident.description}
+Affected Service: {incident.affected_service}
 """
 
         req = LLMRequest(
@@ -51,5 +53,7 @@ Affected Service: {incident['affected_service']}
             max_tokens=400
         )
 
-        response = self.client.execute(req)["output"]
-        return json.loads(response)
+        response = self.client.execute(req)
+        plan_dict = json.loads(response.output)
+        return InvestigationPlan(**plan_dict)
+
