@@ -43,7 +43,7 @@ Rules:
 Incident:
 Title: {incident.title}
 Description: {incident.description}
-Affected Service: {incident.affected_service}
+Affected Services: {', '.join(incident.suspected_services)}
 """
 
         req = LLMRequest(

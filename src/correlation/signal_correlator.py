@@ -5,8 +5,8 @@ class SignalCorrelator:
         """
 
         for finding in findings:
-            tool = finding["tool"]
-            output = finding["output"]
+            tool = finding.tool
+            output = finding.output
 
             # We only correlate based on log search results
             if tool != "insightops_log_search":

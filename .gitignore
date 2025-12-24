@@ -41,3 +41,4 @@ wheels/
 .installed.cfg
 *.egg
 */.coverage
+*/__pycache__/*
